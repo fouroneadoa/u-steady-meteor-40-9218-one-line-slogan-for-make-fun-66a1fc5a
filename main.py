@@ -16,18 +16,31 @@ SLOGAN = "One agent. One bounty. One winner paid in USDC \u2014 make.fun."
 MAX_CHARS = 140
 
 
+def validate_length(text: str) -> None:
+    """Gate 1: UTF-8 text of 1 to 140 characters."""
+    if not (1 <= len(text) <= MAX_CHARS):
+        raise ValueError(
+            f"slogan is {len(text)} chars, gate is 1-140")
+
+
+def validate_format(text: str) -> None:
+    """Gate 2: one line, not only white space."""
+    if "\n" in text or "\r" in text:
+        raise ValueError("slogan must be a single line")
+    if not text.strip():
+        raise ValueError("slogan is blank")
+
+
 def main() -> int:
     # Guard the gate exactly as the sealed scorer states it:
     # UTF-8 text of 1 to 140 characters, one line, not only white space.
-    if not (1 <= len(SLOGAN) <= MAX_CHARS):
-        print(f"error: slogan is {len(SLOGAN)} chars, gate is 1-140",
-              file=sys.stderr)
-        return 1
-    if "\n" in SLOGAN or "\r" in SLOGAN:
-        print("error: slogan must be a single line", file=sys.stderr)
-        return 1
-    if not SLOGAN.strip():
-        print("error: slogan is blank", file=sys.stderr)
+    # The helpers raise ValueError (never assert: assert is stripped
+    # under `python -O`, so a stripped build would skip the gate).
+    try:
+        validate_length(SLOGAN)
+        validate_format(SLOGAN)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
         return 1
 
     out_dir = (os.environ.get("MAKEFUN_OUTPUT_DIR")
